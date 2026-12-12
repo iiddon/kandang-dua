@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=2, APP_DATE='12 Des 2026';
+const APP_VERSION=3, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -105,31 +105,37 @@ async function handleBack(){
   go(PARENT[screen]||'home');
 }
 const BACK_ID=Math.random().toString(36).slice(2);
-let cw=null,exiting=false;
+let cw=null,exiting=false,guardActive=false;
+const BLOG='kandangdua.backlog';
+function blog(msg){try{const l=JSON.parse(localStorage.getItem(BLOG)||'[]');l.push(new Date().toLocaleTimeString('id-ID')+' '+msg);localStorage.setItem(BLOG,JSON.stringify(l.slice(-25)));}catch(e){}}
+function guardN(){return history.state&&history.state.guard===BACK_ID?history.state.n:0;}
 function armWatcher(){
   if(exiting||cw||!('CloseWatcher' in window))return;
-  try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;armWatcher();handleBack();};}catch(e){cw=null;}
+  try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;blog('back: CloseWatcher');armWatcher();handleBack();};}catch(e){cw=null;blog('CloseWatcher gagal: '+e.message);}
 }
-function armHistory(){
-  if(exiting)return;const s=history.state;
-  if(!s||s.guard!==BACK_ID){history.pushState({guard:BACK_ID,n:1},'');history.pushState({guard:BACK_ID,n:2},'');}
-  else if(s.n===1)history.pushState({guard:BACK_ID,n:2},'');
+// Chrome melewati entri riwayat yang dibuat tanpa ketukan, jadi entri cadangan
+// selalu dibuat ulang dari sentuhan pengguna yang sah.
+function armHistory(withAct){
+  if(exiting)return;
+  if(!guardN()){history.pushState({guard:BACK_ID,n:1},'');guardActive=!!withAct;return;}
+  if(withAct&&!guardActive){history.pushState({guard:BACK_ID,n:guardN()+1},'');guardActive=true;}
 }
-function armBack(){armWatcher();armHistory();}
-window.addEventListener('popstate',()=>{if(exiting)return;armBack();handleBack();});
-['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,armBack,true));
+function armBack(withAct){armWatcher();armHistory(withAct);}
+window.addEventListener('popstate',()=>{if(exiting)return;guardActive=false;blog('back: popstate');armBack(false);handleBack();});
+['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>armBack(true),true));
 function exitApp(){
-  exiting=true;save(true);if(cw){cw.destroy();cw=null;}
-  const n=history.state&&history.state.guard===BACK_ID?history.state.n:0;
-  history.go(-(n+1));
+  exiting=true;blog('keluar');save(true);if(cw){cw.destroy();cw=null;}
+  history.go(-(guardN()+1));
   setTimeout(()=>{try{window.close();}catch(e){}},300);
-  setTimeout(()=>{exiting=false;armBack();},1500);
+  setTimeout(()=>{exiting=false;armBack(false);},1500);
 }
+blog('buka · CloseWatcher '+('CloseWatcher' in window?'ada':'tidak ada')+' · '+(matchMedia('(display-mode: standalone)').matches?'aplikasi':'browser')+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
+
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
   if(e.target.closest('[data-back]'))handleBack();
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();handleBack();}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();blog('back: Escape');handleBack();}});
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('.board,button'))e.preventDefault();lastTouch=n;},{passive:false});
@@ -422,6 +428,7 @@ function renderSettings(){
    tg('conflict','Tandai pelanggaran','Binatang yang melanggar aturan berwarna merah')+
    tg('timer','Tampilkan waktu','Waktu tetap dihitung untuk statistik')+
    tg('vibrate','Getar','Getaran halus saat menaruh binatang dan menang')+
+   `<div class="item" style="flex-direction:column;align-items:stretch"><div class="t">Catatan tombol kembali</div><div class="d" style="white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:11px;max-height:140px;overflow:auto">${(()=>{try{return (JSON.parse(localStorage.getItem(BLOG)||'[]')).slice(-12).join('\n')||'Belum ada';}catch(e){return '-';}})().replace(/</g,'&lt;')}</div></div>`+
    `<div class="item"><div><div class="t">Hapus semua progres</div><div class="d">Level, statistik, dan permainan yang tersimpan</div></div><button class="sbtn" id="btnReset">Hapus</button></div>`;
   $('#ver').textContent=`Kandang Dua · versi ${APP_VERSION} (${APP_DATE})`;
 }
@@ -458,5 +465,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 /* ---------- boot ---------- */
 applyTheme(S.theme);
 go('home',{noAnim:true});
-armBack();
+armBack(false);
 setTimeout(()=>{const d=S.lastDiff;genPuzzle(d,S.prog[d].level);},600);

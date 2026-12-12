@@ -1,4 +1,4 @@
-const CACHE='kandang-dua-v2';
+const CACHE='kandang-dua-v3';
 const CORE=['./','index.html','app.js','themes.js','gen.js','worker.js','manifest.json','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','favicon-32.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).catch(()=>{})));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
