@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=1, APP_DATE='12 Des 2026';
+const APP_VERSION=2, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -104,17 +104,27 @@ async function handleBack(){
   if(screen==='themes')revertThemePreview();
   go(PARENT[screen]||'home');
 }
-const PAGE_ID=Math.random().toString(36).slice(2);
+const BACK_ID=Math.random().toString(36).slice(2);
 let cw=null,exiting=false;
-function armBack(){
-  if(exiting)return;
-  if('CloseWatcher' in window){
-    if(!cw){try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;handleBack();};}catch(e){cw=null;}}
-  }else if(!(history.state&&history.state.kd===PAGE_ID)){history.pushState({kd:PAGE_ID},'');}
+function armWatcher(){
+  if(exiting||cw||!('CloseWatcher' in window))return;
+  try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;armWatcher();handleBack();};}catch(e){cw=null;}
 }
-window.addEventListener('popstate',()=>{if(exiting||'CloseWatcher' in window)return;handleBack();});
-['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(armBack,0),true));
-function exitApp(){exiting=true;save(true);if(cw){cw.destroy();cw=null;}try{window.close();}catch(e){}history.go(-Math.max(1,history.length-1));setTimeout(()=>{exiting=false;},800);}
+function armHistory(){
+  if(exiting)return;const s=history.state;
+  if(!s||s.guard!==BACK_ID){history.pushState({guard:BACK_ID,n:1},'');history.pushState({guard:BACK_ID,n:2},'');}
+  else if(s.n===1)history.pushState({guard:BACK_ID,n:2},'');
+}
+function armBack(){armWatcher();armHistory();}
+window.addEventListener('popstate',()=>{if(exiting)return;armBack();handleBack();});
+['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,armBack,true));
+function exitApp(){
+  exiting=true;save(true);if(cw){cw.destroy();cw=null;}
+  const n=history.state&&history.state.guard===BACK_ID?history.state.n:0;
+  history.go(-(n+1));
+  setTimeout(()=>{try{window.close();}catch(e){}},300);
+  setTimeout(()=>{exiting=false;armBack();},1500);
+}
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
   if(e.target.closest('[data-back]'))handleBack();
