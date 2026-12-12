@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=6, APP_DATE='12 Des 2026';
+const APP_VERSION=7, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -49,6 +49,7 @@ function applyTheme(id){
   r.setProperty('--edge',t.edge);r.setProperty('--fr1',t.frame[0]);r.setProperty('--fr2',t.frame[1]);r.setProperty('--accent',t.accent);r.setProperty('--orn',t.ornC);
   document.body.classList.toggle('dark',!!t.dark);
   $('meta[name=theme-color]').setAttribute('content',t.bg[0]);
+  if(window.TemaHidup)TemaHidup.apply({id:t.id,name:t.name,dark:!!t.dark,bg:t.bg[0],ink:t.ink,acc:t.accent,conf:t.party});
   const rc=regionColors(t);
   if(!themeCss){themeCss=document.createElement('style');document.head.appendChild(themeCss);}
   themeCss.textContent=rc.map((c,i)=>`.r${i} .tile{background:linear-gradient(180deg,${c[0]},${c[1]})}`).join('');
@@ -390,6 +391,7 @@ function closeWin(){$('#win').classList.remove('on');}
 $('#winNext').onclick=()=>{closeWin();startLevel(G.d,S.prog[G.d].level);};
 $('#winHome').onclick=()=>{closeWin();go('home');};
 function confetti(){
+  if(window.TemaHidup)TemaHidup.celebrate();
   if(reduced())return;const cv=$('#confetti'),ctx=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);
   cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.scale(dpr,dpr);
   const t=themeById(S.theme),cols=t.party,sh=t.shape;
