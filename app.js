@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=5, APP_DATE='12 Des 2026';
+const APP_VERSION=6, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -94,6 +94,7 @@ async function handleBack(){
   if($('#win').classList.contains('on')){closeWin();go('home');return;}
   if($('#hintcard').classList.contains('on')){hideHint();return;}
   if(screen==='home'){
+    if(IN_ARENA){try{parent.postMessage({type:'arena-exit'},'*');}catch(e){}return;}
     if(await ask('Keluar dari Kandang Dua?','Progres permainanmu sudah tersimpan.','Keluar','Batal'))exitApp();
     return;
   }
@@ -105,19 +106,22 @@ async function handleBack(){
   go(PARENT[screen]||'home');
 }
 const BACK_ID=Math.random().toString(36).slice(2);
+// Dibuka di dalam Arena Logika: tombol kembali diatur oleh Arena
+const IN_ARENA=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(IN_ARENA)addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.type==='arena-back')handleBack();});
 let cw=null,exiting=false,guardActive=false;
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 // Di aplikasi terpasang yang punya CloseWatcher, riwayat tidak ditambah supaya window.close() tetap diizinkan.
 const USE_HISTORY=!('CloseWatcher' in window)||!STANDALONE;
 function guardN(){return history.state&&history.state.guard===BACK_ID?history.state.n:0;}
 function armWatcher(){
-  if(exiting||cw||!('CloseWatcher' in window))return;
+  if(exiting||IN_ARENA||cw||!('CloseWatcher' in window))return;
   try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;armWatcher();handleBack();};}catch(e){cw=null;}
 }
 // Chrome melewati entri riwayat yang dibuat tanpa ketukan, jadi entri cadangan
 // selalu dibuat ulang dari sentuhan pengguna yang sah.
 function armHistory(withAct){
-  if(exiting||!USE_HISTORY)return;
+  if(exiting||IN_ARENA||!USE_HISTORY)return;
   if(!guardN()){history.pushState({guard:BACK_ID,n:1},'');guardActive=!!withAct;return;}
   if(withAct&&!guardActive){history.pushState({guard:BACK_ID,n:guardN()+1},'');guardActive=true;}
 }
