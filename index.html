@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kandang Dua</title>
+<meta name="theme-color" content="#f6e4ca">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kandang Dua">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{--bg1:#fbf0dd;--bg2:#f1dcbf;--ink:#4a3022;--card:#fffdf8;--card2:#f3e6d2;--edge:#d9c2a3;--fr1:#7a5640;--fr2:#4a3022;--accent:#ffb070;--orn:#7a4e33;
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
+  --ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:pan-x pan-y;overscroll-behavior:none}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:800;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-user-select:none;user-select:none;transition:background .3s}
+h1,h2,h3,.disp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+svg{display:block}
+#orn{position:fixed;inset:0;pointer-events:none;color:var(--orn);overflow:hidden}
+#orn svg{position:absolute;opacity:.1}
+body.dark #orn svg{opacity:.16}
+#app{position:fixed;inset:0;height:100dvh;padding:calc(var(--sat) + 12px) calc(var(--sar) + 14px) calc(var(--sab) + 14px) calc(var(--sal) + 14px);overflow:hidden}
+.screen{position:absolute;inset:0;padding:inherit;display:none;flex-direction:column;min-width:0}
+.screen.on{display:flex}
+.screen.enter{animation:enter .26s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* buttons */
+.ib{width:48px;height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 3px 0 var(--edge),0 6px 12px rgba(0,0,0,.08);transition:transform .12s}
+.pb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;min-width:0;flex:1;border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 4px 0 var(--edge),0 8px 14px rgba(0,0,0,.08);font-size:13px;transition:transform .12s,box-shadow .12s}
+.ib:active,.pb:active,.press:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 var(--edge)}
+.big{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border-radius:22px;background:linear-gradient(180deg,var(--fr1),var(--fr2));color:#fffaf2;box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 20px rgba(0,0,0,.18);transition:transform .12s}
+.big:active{transform:translateY(3px)}
+.big[disabled]{filter:grayscale(.8);opacity:.5;pointer-events:none}
+.playdot{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#3a2418;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.top .mid{text-align:center;min-width:0;flex:1}
+.top h2{font-size:clamp(18px,5.4vw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;opacity:.72}
+/* home */
+#s-home{align-items:center;gap:clamp(6px,1.4dvh,14px)}
+.hero{position:relative;height:clamp(84px,19dvh,175px);aspect-ratio:1.2;display:flex;align-items:flex-end;justify-content:center;flex-shrink:1;min-height:70px}
+.hero .shadow{position:absolute;bottom:2%;width:85%;height:20%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.22),transparent 70%)}
+.hero .main{height:78%;aspect-ratio:1;position:relative;margin-bottom:5%;animation:bob 3s ease-in-out infinite}
+.hero .side{position:absolute;bottom:16%;height:36%;aspect-ratio:1}
+.hero .l{left:0}.hero .r{right:0}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.title{font-size:clamp(34px,10vw,48px);text-shadow:0 3px 0 var(--card);text-align:center}
+.tag{font-size:clamp(12px,3.6vw,14px);opacity:.75;text-align:center;line-height:1.35;max-width:360px;margin:0}
+.diffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.diff{text-align:left;padding:10px 13px;border-radius:20px;display:flex;flex-direction:column;gap:2px;color:#3a2418;box-shadow:0 4px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .12s;min-width:0}
+.diff:active{transform:translateY(3px)}
+.diff b{font-family:'Baloo 2';font-size:20px;line-height:1.05}
+.diff span{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homecol{display:flex;flex-direction:column;align-items:center;gap:inherit;width:100%;max-width:460px;min-width:0}
+.home-top{width:100%;max-width:460px}
+.row{display:flex;gap:10px;width:100%}
+@media (max-height:700px){.diff{padding:7px 12px}.diff b{font-size:18px}.pb{min-height:52px}.big{padding:8px 14px}}
+@media (min-aspect-ratio:5/4) and (min-width:820px){
+  #s-home{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:56px}
+  .home-top{position:absolute;top:calc(var(--sat) + 12px);left:calc(var(--sal) + 14px);right:calc(var(--sar) + 14px);max-width:none;width:auto}
+  .homecol.left{width:auto;max-width:420px}
+  .hero{height:clamp(150px,34dvh,300px)}
+}
+/* game */
+#s-game{gap:10px}
+.rules{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex-shrink:0}
+.chip{padding:5px 10px;border-radius:99px;background:var(--card);font-size:12px;box-shadow:0 2px 0 var(--edge);white-space:nowrap}
+.statusrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;position:relative;min-height:42px}
+.count{display:inline-flex;align-items:center;gap:8px;padding:4px 16px 4px 5px;border-radius:99px;background:linear-gradient(180deg,var(--fr1),var(--fr2));color:#fffaf2;font-size:17px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.count svg{width:32px;height:32px;overflow:visible}
+.warn{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);font-size:12px;color:#a8231a;background:#ffe3df;padding:5px 10px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3}
+.warn.show{opacity:1}
+.gbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.barea{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tools{display:flex;gap:10px;flex-shrink:0}
+.tools .pb[disabled]{opacity:.45;pointer-events:none}
+#s-game.land .gbody{flex-direction:row;gap:28px}
+#s-game.land .rules,#s-game.land>.statusrow{display:none}
+#s-game.land .side{width:clamp(240px,30vw,360px);justify-content:flex-start}
+#s-game.land .tools{display:grid;grid-template-columns:1fr 1fr;margin-top:auto}
+.sidecard{display:none;background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:0 4px 0 var(--edge);gap:12px;align-items:center}
+#s-game.land .sidecard{display:flex}
+.sidecard p{margin:4px 0 0;font-size:13px;line-height:1.45;opacity:.85}
+.sidecard svg{width:60px;height:60px;flex-shrink:0;overflow:visible}
+#s-game .side .statusrow{display:none;justify-content:flex-start}
+#s-game.land .side .statusrow{display:flex}
+#s-game.land .side .warn{left:0;transform:translateY(4px)}
+/* board */
+.board{display:grid;padding:4px;border-radius:22px;background:linear-gradient(160deg,var(--fr1),var(--fr2));box-shadow:0 14px 30px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.18);touch-action:none;position:relative}
+.cell{display:flex;min-width:0;min-height:0;outline:none}
+.tile{flex:1;border-radius:var(--tr,9px);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(60,30,10,.16),inset 0 2px 0 rgba(255,255,255,.6);position:relative;transition:filter .15s}
+.cell:focus-visible .tile{outline:3px solid var(--accent);outline-offset:-3px}
+.tile.bad{background:linear-gradient(180deg,#ffb0a6,#ec5446)!important}
+.tile.hl{animation:pulse 1s ease-in-out infinite;z-index:2}
+.tile.hl::after{content:'';position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent)}
+.tile.hl2{filter:brightness(1.08) saturate(1.2)}
+.tile.hl2::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
+@keyframes pulse{50%{transform:scale(.92)}}
+.tile .an{width:100%;height:100%;overflow:visible;animation:pop .28s var(--ease)}
+.tile .x{width:40%;height:40%;animation:fade .15s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+.hintcard{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(440px,calc(100% - 8px));background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 var(--edge),0 16px 30px rgba(0,0,0,.22);display:none;flex-direction:column;gap:10px;z-index:5;animation:enter .2s var(--ease)}
+.hintcard.on{display:flex}
+.hintcard.topside{bottom:auto;top:8px}
+#hintslot .hintcard{position:static;transform:none;width:100%}
+.hintcard p{margin:0;font-size:14px;line-height:1.4}
+.hintcard .row{justify-content:flex-end}
+.sbtn{padding:10px 16px;border-radius:14px;background:var(--card2);box-shadow:0 3px 0 var(--edge);font-size:14px;min-height:44px}
+.sbtn.pri{background:linear-gradient(180deg,var(--fr1),var(--fr2));color:#fffaf2;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:15px}
+.loading.on{display:flex}
+.loading svg{width:70px;height:70px;overflow:visible;animation:bob 1s ease-in-out infinite}
+/* lists / sub screens */
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:4px 2px 12px;touch-action:pan-y}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.pcard{position:relative;padding:10px 6px;border-radius:22px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 4px 0 var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;transition:transform .12s}
+.pcard:active{transform:translateY(3px)}
+.pcard.sel{box-shadow:0 0 0 3px var(--fr2),0 6px 0 var(--edge);background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--accent) 35%,var(--card)))}
+.pcard .nm{font-family:'Baloo 2';font-size:16px;line-height:1.1;text-align:center}
+.pcard .ck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--fr2);color:#fff;display:none;align-items:center;justify-content:center}
+.pcard.sel .ck{display:flex}
+.pcard .cur{position:absolute;top:6px;left:6px;font-size:10px;padding:2px 7px;border-radius:99px;background:var(--accent);color:#3a2418;display:none}
+.pcard.now .cur{display:block}
+.pcard .av{width:76px;height:76px;overflow:visible}
+.mix{position:relative;width:76px;height:76px}
+.mix svg{position:absolute;width:44px;height:44px;overflow:visible}
+.tprev{width:100%;aspect-ratio:1.3;border-radius:14px;position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px}
+.tprev i{border-radius:6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.confirm{flex-shrink:0;padding-top:10px}
+.lead{font-size:13px;opacity:.75;margin:6px 0 10px;line-height:1.4}
+.list{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto;width:100%}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--edge);min-height:60px}
+.item .t{font-size:15px}.item .d{font-size:12px;opacity:.7;margin-top:2px}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:3px;gap:3px;flex-shrink:0}
+.seg button{padding:8px 10px;border-radius:11px;font-size:13px;min-height:40px}
+.seg button.on{background:linear-gradient(180deg,var(--fr1),var(--fr2));color:#fff}
+.tg{width:56px;height:34px;border-radius:99px;background:var(--card2);position:relative;flex-shrink:0;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
+.tg.on{background:var(--fr1)}.tg.on::after{transform:translateX(22px)}
+.ver{text-align:center;font-size:12px;opacity:.6;margin-top:8px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.stat div{background:var(--card2);border-radius:14px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:18px}.stat span{font-size:11px;opacity:.7}
+.help h3{font-size:19px;margin-bottom:4px}
+.help p{margin:0;font-size:14px;line-height:1.5;opacity:.9;font-weight:700}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(30,18,10,.5);display:none;align-items:center;justify-content:center;padding:22px;z-index:20}
+.ov.on{display:flex;animation:fade .2s}
+.dlg{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:28px;padding:22px;width:min(380px,100%);box-shadow:0 8px 0 var(--edge),0 24px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px;text-align:center;animation:enter .22s var(--ease)}
+.dlg h2{font-size:26px}.dlg p{margin:0;font-size:14px;opacity:.8;line-height:1.4}
+.dlg .row{justify-content:center}.dlg .row .sbtn{flex:1}
+#win .dlg{padding-top:12px}
+.winani{display:flex;align-items:flex-end;justify-content:center;margin-top:-64px}
+.winani svg{overflow:visible}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars svg{width:40px;height:40px}
+.stars svg.on{animation:pop .4s var(--ease) both}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:21}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" id="defs" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gHam" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffd7a8"/><stop offset="1" stop-color="#e58a45"/></radialGradient><radialGradient id="gCat" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffd39b"/><stop offset="1" stop-color="#ec8a3a"/></radialGradient><radialGradient id="gDog" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffcf8e"/><stop offset="1" stop-color="#de8236"/></radialGradient><radialGradient id="gRab" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7dde3"/></radialGradient><radialGradient id="gPan" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e3e8"/></radialGradient><radialGradient id="gFox" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffb070"/><stop offset="1" stop-color="#e2611f"/></radialGradient><radialGradient id="gPen" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#5d76a6"/><stop offset="1" stop-color="#26355a"/></radialGradient><radialGradient id="gKoa" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#d6dbe2"/><stop offset="1" stop-color="#8f97a3"/></radialGradient><g id="s-hamster"><circle cx="25" cy="27" r="13"/><circle cx="75" cy="27" r="13"/><ellipse cx="50" cy="57" rx="41" ry="36"/></g><g id="s-kucing"><path d="M14 44 L20 6 L46 26 Z"/><path d="M86 44 L80 6 L54 26 Z"/><ellipse cx="50" cy="57" rx="40" ry="35"/></g><g id="s-anjing"><path d="M12 48 Q12 10 30 10 Q44 14 44 30 Z"/><path d="M88 48 Q88 10 70 10 Q56 14 56 30 Z"/><ellipse cx="50" cy="57" rx="40" ry="35"/></g><g id="s-kelinci"><ellipse cx="35" cy="24" rx="10" ry="24" transform="rotate(-10 35 24)"/><ellipse cx="65" cy="24" rx="10" ry="24" transform="rotate(10 65 24)"/><ellipse cx="50" cy="63" rx="38" ry="31"/></g><g id="s-panda"><circle cx="23" cy="28" r="14"/><circle cx="77" cy="28" r="14"/><ellipse cx="50" cy="58" rx="41" ry="35"/></g><g id="s-rubah"><path d="M10 52 L16 4 L46 30 Z"/><path d="M90 52 L84 4 L54 30 Z"/><path d="M10 50 Q14 26 50 24 Q86 26 90 50 Q86 80 50 92 Q14 80 10 50 Z"/></g><g id="s-penguin"><ellipse cx="50" cy="54" rx="41" ry="39"/></g><g id="s-koala"><circle cx="19" cy="38" r="18"/><circle cx="81" cy="38" r="18"/><ellipse cx="50" cy="58" rx="37" ry="34"/></g><g id="a-hamster"><use href="#s-hamster" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-hamster" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><circle cx="25" cy="27" r="13" fill="#e08a4c"/><circle cx="75" cy="27" r="13" fill="#e08a4c"/><circle cx="25" cy="28" r="7" fill="#f9b8ab"/><circle cx="75" cy="28" r="7" fill="#f9b8ab"/><ellipse cx="50" cy="57" rx="41" ry="36" fill="url(#gHam)"/><ellipse cx="50" cy="73" rx="26" ry="17" fill="#fff4e4"/><ellipse cx="24" cy="67" rx="13" ry="11" fill="#fff4e4"/><ellipse cx="76" cy="67" rx="13" ry="11" fill="#fff4e4"/><path d="M50 22 L50 34" stroke="#c9733a" stroke-width="4" stroke-linecap="round" opacity=".6"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="36" cy="52" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="37.8" cy="49.8" r="2" fill="#fff"/><circle cx="34.4" cy="54.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="64" cy="52" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="65.8" cy="49.8" r="2" fill="#fff"/><circle cx="62.4" cy="54.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="50" cy="62" rx="4" ry="2.8" fill="#d45f5f"/><path d="M44 65 Q47 69 50 65 Q53 69 56 65" fill="none" stroke="#6b3f2e" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="24" cy="62" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="76" cy="62" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-kucing"><use href="#s-kucing" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-kucing" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><path d="M14 44 L20 6 L46 26 Z" fill="#ec8a3a" stroke="#ec8a3a" stroke-width="4" stroke-linejoin="round"/><path d="M86 44 L80 6 L54 26 Z" fill="#ec8a3a" stroke="#ec8a3a" stroke-width="4" stroke-linejoin="round"/><path d="M21 36 L24 15 L38 27 Z" fill="#f9b2b8"/><path d="M79 36 L76 15 L62 27 Z" fill="#f9b2b8"/><ellipse cx="50" cy="57" rx="40" ry="35" fill="url(#gCat)"/><path d="M50 23 v11 M40 25 l2 9 M60 25 l-2 9" stroke="#c4651f" stroke-width="3.5" stroke-linecap="round"/><path d="M11 56 l9 1 M12 64 l9 -2 M89 56 l-9 1 M88 64 l-9 -2" stroke="#c4651f" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="43" cy="69" rx="9" ry="7" fill="#fff6ea"/><ellipse cx="57" cy="69" rx="9" ry="7" fill="#fff6ea"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="35" cy="52" rx="5.25" ry="6.510000000000001" fill="#2a1c15"/><circle cx="36.89" cy="49.69" r="2.1" fill="#fff"/><circle cx="33.32" cy="54.52" r="0.9450000000000001" fill="#fff" opacity=".8"/><ellipse cx="65" cy="52" rx="5.25" ry="6.510000000000001" fill="#2a1c15"/><circle cx="66.89" cy="49.69" r="2.1" fill="#fff"/><circle cx="63.32" cy="54.52" r="0.9450000000000001" fill="#fff" opacity=".8"/><path d="M46 62 h8 l-4 4 z" fill="#e2687a" stroke="#e2687a" stroke-width="2" stroke-linejoin="round"/><path d="M44 68 Q47 72 50 68 Q53 72 56 68" fill="none" stroke="#6b3f2e" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="23" cy="63" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="77" cy="63" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-anjing"><use href="#s-anjing" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-anjing" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><path d="M12 48 Q12 10 30 10 Q44 14 44 30 Z" fill="#d97c30"/><path d="M88 48 Q88 10 70 10 Q56 14 56 30 Z" fill="#d97c30"/><path d="M19 40 Q20 19 30 18 Q37 21 37 30 Z" fill="#fde1c2"/><path d="M81 40 Q80 19 70 18 Q63 21 63 30 Z" fill="#fde1c2"/><ellipse cx="50" cy="57" rx="40" ry="35" fill="url(#gDog)"/><path d="M14 62 Q18 90 50 91 Q82 90 86 62 Q72 58 64 62 Q57 52 50 53 Q43 52 36 62 Q28 58 14 62 Z" fill="#fff4e4"/><ellipse cx="35" cy="40" rx="4" ry="2.5" fill="#fff4e4"/><ellipse cx="65" cy="40" rx="4" ry="2.5" fill="#fff4e4"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="36" cy="51" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="37.8" cy="48.8" r="2" fill="#fff"/><circle cx="34.4" cy="53.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="64" cy="51" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="65.8" cy="48.8" r="2" fill="#fff"/><circle cx="62.4" cy="53.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="50" cy="64" rx="6" ry="4.3" fill="#2a1c15"/><ellipse cx="48.5" cy="62.6" rx="2" ry="1.2" fill="#fff" opacity=".7"/><path d="M44 70 Q47 74 50 70 Q53 74 56 70" fill="none" stroke="#6b3f2e" stroke-width="2.2" stroke-linecap="round"/><path d="M47 73 Q50 80 53 73 Z" fill="#f07080"/><ellipse cx="23" cy="64" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="77" cy="64" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-kelinci"><use href="#s-kelinci" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-kelinci" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><ellipse cx="35" cy="24" rx="10" ry="24" transform="rotate(-10 35 24)" fill="#f4eef1"/><ellipse cx="65" cy="24" rx="10" ry="24" transform="rotate(10 65 24)" fill="#f4eef1"/><ellipse cx="35" cy="26" rx="5" ry="17" transform="rotate(-10 35 26)" fill="#f9b2c3"/><ellipse cx="65" cy="26" rx="5" ry="17" transform="rotate(10 65 26)" fill="#f9b2c3"/><ellipse cx="50" cy="63" rx="38" ry="31" fill="url(#gRab)"/><ellipse cx="38" cy="46" rx="10" ry="4.5" transform="rotate(-25 38 46)" fill="#fff" opacity=".7"/><ellipse cx="37" cy="58" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="38.8" cy="55.8" r="2" fill="#fff"/><circle cx="35.4" cy="60.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="63" cy="58" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="64.8" cy="55.8" r="2" fill="#fff"/><circle cx="61.4" cy="60.4" r="0.9" fill="#fff" opacity=".8"/><path d="M46 66 h8 l-4 4 z" fill="#ee7f98" stroke="#ee7f98" stroke-width="2" stroke-linejoin="round"/><path d="M50 70 v4" stroke="#8a6a70" stroke-width="2"/><rect x="46.5" y="74" width="7" height="6" rx="1.5" fill="#fff" stroke="#d8c8ce"/><ellipse cx="25" cy="69" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="75" cy="69" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-panda"><use href="#s-panda" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-panda" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><circle cx="23" cy="28" r="14" fill="#2f2c33"/><circle cx="77" cy="28" r="14" fill="#2f2c33"/><circle cx="21" cy="25" r="4" fill="#5a5560"/><circle cx="75" cy="25" r="4" fill="#5a5560"/><ellipse cx="50" cy="58" rx="41" ry="35" fill="url(#gPan)"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="35" cy="54" rx="10" ry="13" transform="rotate(35 35 54)" fill="#2f2c33"/><ellipse cx="65" cy="54" rx="10" ry="13" transform="rotate(-35 65 54)" fill="#2f2c33"/><circle cx="36" cy="53" r="4.2" fill="#fff"/><circle cx="64" cy="53" r="4.2" fill="#fff"/><circle cx="37" cy="53.5" r="2.4" fill="#2a1c15"/><circle cx="63" cy="53.5" r="2.4" fill="#2a1c15"/><ellipse cx="50" cy="66" rx="5.5" ry="3.8" fill="#2f2c33"/><path d="M44 71 Q47 75 50 71 Q53 75 56 71" fill="none" stroke="#2f2c33" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22" cy="68" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="78" cy="68" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-rubah"><use href="#s-rubah" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-rubah" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><path d="M10 52 L16 4 L46 30 Z" fill="#e2611f" stroke="#e2611f" stroke-width="4" stroke-linejoin="round"/><path d="M90 52 L84 4 L54 30 Z" fill="#e2611f" stroke="#e2611f" stroke-width="4" stroke-linejoin="round"/><path d="M18 40 L20 15 L36 30 Z" fill="#5b2f1d"/><path d="M82 40 L80 15 L64 30 Z" fill="#5b2f1d"/><path d="M10 50 Q14 26 50 24 Q86 26 90 50 Q86 80 50 92 Q14 80 10 50 Z" fill="url(#gFox)"/><path d="M10 50 Q26 62 42 60 Q46 66 50 66 Q54 66 58 60 Q74 62 90 50 Q86 80 50 92 Q14 80 10 50 Z" fill="#fff6ec"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="35" cy="50" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="36.8" cy="47.8" r="2" fill="#fff"/><circle cx="33.4" cy="52.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="65" cy="50" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="66.8" cy="47.8" r="2" fill="#fff"/><circle cx="63.4" cy="52.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="50" cy="70" rx="5.5" ry="4" fill="#2a1c15"/><path d="M44 76 Q47 80 50 76 Q53 80 56 76" fill="none" stroke="#6b3f2e" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22" cy="62" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="78" cy="62" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g><g id="a-penguin"><use href="#s-penguin" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-penguin" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><ellipse cx="50" cy="54" rx="41" ry="39" fill="url(#gPen)"/><path d="M50 38 Q32 20 22 42 Q16 72 50 88 Q84 72 78 42 Q68 20 50 38 Z" fill="#fffdf8"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="37" cy="52" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="38.8" cy="49.8" r="2" fill="#fff"/><circle cx="35.4" cy="54.4" r="0.9" fill="#fff" opacity=".8"/><ellipse cx="63" cy="52" rx="5" ry="6.2" fill="#2a1c15"/><circle cx="64.8" cy="49.8" r="2" fill="#fff"/><circle cx="61.4" cy="54.4" r="0.9" fill="#fff" opacity=".8"/><path d="M42 62 Q50 56 58 62 Q50 70 42 62 Z" fill="#ffa53a" stroke="#ef8a1e" stroke-width="1.5"/><ellipse cx="26" cy="64" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="74" cy="64" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><path d="M50 12 q-4 -8 2 -10 q-1 5 3 7" fill="#26355a"/></g><g id="a-koala"><use href="#s-koala" transform="translate(0 4)" fill="rgba(60,35,20,.28)" stroke="rgba(60,35,20,.28)" stroke-width="9" stroke-linejoin="round"></use><use href="#s-koala" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"></use><circle cx="19" cy="38" r="18" fill="#9aa2ad"/><circle cx="81" cy="38" r="18" fill="#9aa2ad"/><circle cx="20" cy="39" r="10" fill="#f3e8ea"/><circle cx="80" cy="39" r="10" fill="#f3e8ea"/><ellipse cx="50" cy="58" rx="37" ry="34" fill="url(#gKoa)"/><ellipse cx="36" cy="36" rx="11" ry="5" transform="rotate(-25 36 36)" fill="#fff" opacity=".4"/><ellipse cx="36" cy="52" rx="4.5" ry="5.58" fill="#2a1c15"/><circle cx="37.62" cy="50.02" r="1.8" fill="#fff"/><circle cx="34.56" cy="54.16" r="0.81" fill="#fff" opacity=".8"/><ellipse cx="64" cy="52" rx="4.5" ry="5.58" fill="#2a1c15"/><circle cx="65.62" cy="50.02" r="1.8" fill="#fff"/><circle cx="62.56" cy="54.16" r="0.81" fill="#fff" opacity=".8"/><ellipse cx="50" cy="64" rx="9" ry="11" fill="#3a3840"/><ellipse cx="47" cy="59" rx="3" ry="2" fill="#fff" opacity=".5"/><ellipse cx="50" cy="83" rx="12" ry="5" fill="#eef0f3"/><ellipse cx="26" cy="68" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/><ellipse cx="74" cy="68" rx="6.5" ry="4" fill="#ff8f9a" opacity=".55"/></g></defs></svg>
+<div id="orn" aria-hidden="true"></div>
+<div id="app">
+<!-- HOME -->
+<section class="screen" id="s-home" aria-label="Beranda">
+  <div class="top home-top"><button class="ib" data-go="stats" aria-label="Statistik"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg></button><button class="ib" data-go="settings" aria-label="Pengaturan"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
+  <div class="homecol left">
+    <div class="hero"><div class="shadow"></div><svg class="side l" viewBox="-6 -4 112 112"><use href="#a-kelinci"/></svg><svg class="side r" viewBox="-6 -4 112 112"><use href="#a-panda"/></svg><svg class="main" viewBox="-6 -4 112 112"><use id="heroUse" href="#a-hamster"/></svg></div>
+    <h1 class="title">Kandang Dua</h1>
+    <p class="tag" id="tagline">2 binatang di tiap baris, kolom, dan kandang. Jangan sampai bersentuhan!</p>
+  </div>
+  <div class="homecol">
+    <button class="big" id="btnContinue"><span class="playdot"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><span class="disp" style="font-size:22px">Lanjutkan</span><span id="contSub" style="font-size:13px;opacity:.8">Sulit · Level 1</span></span></button>
+    <div class="diffs" id="diffs"></div>
+    <div class="row">
+      <button class="pb" data-go="animals"><svg class="ico" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z"/></svg>Binatang</button>
+      <button class="pb" data-go="themes"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/></svg>Tema</button>
+      <button class="pb" data-go="help"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Cara Main</button>
+    </div>
+  </div>
+</section>
+<!-- GAME -->
+<section class="screen" id="s-game" aria-label="Permainan">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2 id="gTitle">Sulit · 9×9</h2><div class="sub" id="gSub">Level 1 · 00:00</div></div><button class="ib" id="btnRestart" aria-label="Mulai ulang level"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+  <div class="rules" id="rules"></div>
+  <div class="statusrow"><div class="count"><svg viewBox="-6 -4 112 112"><use class="curAn" href="#a-hamster"/></svg><span class="cnt">0 / 18</span></div><div class="warn">Ada yang melanggar aturan (ditandai merah)</div></div>
+  <div class="gbody">
+    <div class="barea" id="barea"><div class="board" id="board" role="grid" aria-label="Papan permainan"></div>
+      <div class="loading" id="loading"><svg viewBox="-6 -4 112 112"><use class="curAn" href="#a-hamster"/></svg>Menyiapkan papan…</div>
+      <div class="hintcard" id="hintcard" role="status"><p id="hintText"></p><div class="row"><button class="sbtn" id="hintClose">Tutup</button><button class="sbtn pri" id="hintApply">Terapkan</button></div></div>
+    </div>
+    <div class="side">
+      <div class="sidecard"><svg viewBox="-6 -4 112 112"><use class="curAn" href="#a-hamster"/></svg><div><h3 style="font-size:19px">Aturan</h3><p id="sideRules">Tepat 2 di setiap baris, kolom, dan kandang warna. Tidak boleh bersentuhan, termasuk diagonal.</p></div></div>
+      <div class="statusrow"><div class="count"><svg viewBox="-6 -4 112 112"><use class="curAn" href="#a-hamster"/></svg><span class="cnt">0 / 18</span></div><div class="warn">Ada yang melanggar aturan (ditandai merah)</div></div>
+      <div id="hintslot"></div>
+      <div class="tools">
+        <button class="pb" id="btnUndo"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Urungkan</button>
+        <button class="pb" id="btnRedo"><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg>Ulangi</button>
+        <button class="pb" id="btnClear"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Hapus</button>
+        <button class="pb" id="btnHint"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg>Petunjuk</button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ANIMALS -->
+<section class="screen" id="s-animals" aria-label="Pilih Binatang">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2>Pilih Binatang</h2></div><span style="width:48px"></span></div>
+  <div class="scroll"><p class="lead">Binatang ini yang kamu taruh di papan. Ketuk untuk memilih, lalu tekan tombol di bawah.</p><div class="pgrid" id="animalGrid"></div></div>
+  <div class="confirm"><button class="big" id="animalOk" style="justify-content:center"><span class="disp" style="font-size:21px" id="animalOkTxt">Pakai</span></button></div>
+</section>
+<!-- THEMES -->
+<section class="screen" id="s-themes" aria-label="Pilih Tema">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2>Pilih Tema</h2></div><span style="width:48px"></span></div>
+  <div class="scroll"><p class="lead">Ketuk tema untuk melihat pratinjau, lalu tekan Pakai. 24 tema tersedia.</p><div class="pgrid" id="themeGrid"></div></div>
+  <div class="confirm"><button class="big" id="themeOk" style="justify-content:center"><span class="disp" style="font-size:21px" id="themeOkTxt">Pakai</span></button></div>
+</section>
+<!-- SETTINGS -->
+<section class="screen" id="s-settings" aria-label="Pengaturan">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2>Pengaturan</h2></div><span style="width:48px"></span></div>
+  <div class="scroll"><div class="list" id="setList"></div><div class="ver" id="ver"></div></div>
+</section>
+<!-- STATS -->
+<section class="screen" id="s-stats" aria-label="Statistik">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2>Statistik</h2></div><span style="width:48px"></span></div>
+  <div class="scroll"><div class="list" id="statList"></div></div>
+</section>
+<!-- HELP -->
+<section class="screen" id="s-help" aria-label="Cara Main">
+  <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="mid"><h2>Cara Main</h2></div><span style="width:48px"></span></div>
+  <div class="scroll"><div class="list help" id="helpList"></div></div>
+</section>
+</div>
+<div class="ov" id="dlg"><div class="dlg" role="dialog" aria-modal="true"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="row"><button class="sbtn" id="dlgNo">Batal</button><button class="sbtn pri" id="dlgYes">Ya</button></div></div></div>
+<div class="ov" id="win"><div class="dlg" role="dialog" aria-modal="true">
+  <div class="winani" id="winAni"></div>
+  <h2>Hore, selesai!</h2><p id="winP">Semua binatang sudah dapat kandang.</p>
+  <div class="stars" id="winStars"></div>
+  <div class="stat"><div><b id="wTime">0:00</b><span>Waktu</span></div><div><b id="wHint">0</b><span>Petunjuk</span></div><div><b id="wBest">0:00</b><span>Rekor</span></div></div>
+  <button class="big" id="winNext" style="justify-content:center"><span class="disp" style="font-size:21px">Level berikutnya</span></button>
+  <button class="sbtn" id="winHome" style="background:none;box-shadow:none">Kembali ke Beranda</button>
+</div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="themes.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
