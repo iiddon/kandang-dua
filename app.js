@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=3, APP_DATE='12 Des 2026';
+const APP_VERSION=4, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -107,6 +107,9 @@ async function handleBack(){
 const BACK_ID=Math.random().toString(36).slice(2);
 let cw=null,exiting=false,guardActive=false;
 const BLOG='kandangdua.backlog';
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+// Di aplikasi terpasang yang punya CloseWatcher, riwayat tidak ditambah supaya window.close() tetap diizinkan.
+const USE_HISTORY=!('CloseWatcher' in window)||!STANDALONE;
 function blog(msg){try{const l=JSON.parse(localStorage.getItem(BLOG)||'[]');l.push(new Date().toLocaleTimeString('id-ID')+' '+msg);localStorage.setItem(BLOG,JSON.stringify(l.slice(-25)));}catch(e){}}
 function guardN(){return history.state&&history.state.guard===BACK_ID?history.state.n:0;}
 function armWatcher(){
@@ -116,20 +119,31 @@ function armWatcher(){
 // Chrome melewati entri riwayat yang dibuat tanpa ketukan, jadi entri cadangan
 // selalu dibuat ulang dari sentuhan pengguna yang sah.
 function armHistory(withAct){
-  if(exiting)return;
+  if(exiting||!USE_HISTORY)return;
   if(!guardN()){history.pushState({guard:BACK_ID,n:1},'');guardActive=!!withAct;return;}
   if(withAct&&!guardActive){history.pushState({guard:BACK_ID,n:guardN()+1},'');guardActive=true;}
 }
 function armBack(withAct){armWatcher();armHistory(withAct);}
 window.addEventListener('popstate',()=>{if(exiting)return;guardActive=false;blog('back: popstate');armBack(false);handleBack();});
-['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>armBack(true),true));
+['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(!exiting)armBack(true);},true));
+function toast(msg,ms){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms);}
 function exitApp(){
   exiting=true;blog('keluar');save(true);if(cw){cw.destroy();cw=null;}
-  history.go(-(guardN()+1));
-  setTimeout(()=>{try{window.close();}catch(e){}},300);
-  setTimeout(()=>{exiting=false;armBack(false);},1500);
+  const n=guardN();
+  // 1) aplikasi terpasang tanpa entri tambahan: tutup langsung
+  try{window.close();}catch(e){}
+  // 2) di browser: mundur melewati halaman ini
+  setTimeout(()=>{if(document.hidden)return;if(n)history.go(-(n+1));},150);
+  // 3) kalau masih terbuka: kembali ke entri awal, lepas semua penangkap, back berikutnya langsung keluar
+  setTimeout(()=>{if(document.hidden)return;
+    if(guardN())history.go(-guardN());
+    blog('keluar: menunggu back sistem');
+    toast('Tekan tombol kembali sekali lagi untuk keluar',3500);
+    setTimeout(()=>{exiting=false;armBack(false);},4000);
+  },700);
 }
-blog('buka · CloseWatcher '+('CloseWatcher' in window?'ada':'tidak ada')+' · '+(matchMedia('(display-mode: standalone)').matches?'aplikasi':'browser')+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
+blog('buka · riwayat '+(USE_HISTORY?'dipakai':'tidak')+' · CloseWatcher '+('CloseWatcher' in window?'ada':'tidak ada')+' · '+(matchMedia('(display-mode: standalone)').matches?'aplikasi':'browser')+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
 
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
