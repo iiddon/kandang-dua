@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION=4, APP_DATE='12 Des 2026';
+const APP_VERSION=5, APP_DATE='12 Des 2026';
 const ANIMALS=[['hamster','Hamster'],['kucing','Kucing'],['anjing','Anjing'],['kelinci','Kelinci'],['panda','Panda'],['rubah','Rubah'],['penguin','Penguin'],['koala','Koala']];
 const ANAME=Object.fromEntries(ANIMALS);
 const AORDER=ANIMALS.map(a=>a[0]);
@@ -106,15 +106,13 @@ async function handleBack(){
 }
 const BACK_ID=Math.random().toString(36).slice(2);
 let cw=null,exiting=false,guardActive=false;
-const BLOG='kandangdua.backlog';
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 // Di aplikasi terpasang yang punya CloseWatcher, riwayat tidak ditambah supaya window.close() tetap diizinkan.
 const USE_HISTORY=!('CloseWatcher' in window)||!STANDALONE;
-function blog(msg){try{const l=JSON.parse(localStorage.getItem(BLOG)||'[]');l.push(new Date().toLocaleTimeString('id-ID')+' '+msg);localStorage.setItem(BLOG,JSON.stringify(l.slice(-25)));}catch(e){}}
 function guardN(){return history.state&&history.state.guard===BACK_ID?history.state.n:0;}
 function armWatcher(){
   if(exiting||cw||!('CloseWatcher' in window))return;
-  try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;blog('back: CloseWatcher');armWatcher();handleBack();};}catch(e){cw=null;blog('CloseWatcher gagal: '+e.message);}
+  try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;armWatcher();handleBack();};}catch(e){cw=null;}
 }
 // Chrome melewati entri riwayat yang dibuat tanpa ketukan, jadi entri cadangan
 // selalu dibuat ulang dari sentuhan pengguna yang sah.
@@ -124,12 +122,12 @@ function armHistory(withAct){
   if(withAct&&!guardActive){history.pushState({guard:BACK_ID,n:guardN()+1},'');guardActive=true;}
 }
 function armBack(withAct){armWatcher();armHistory(withAct);}
-window.addEventListener('popstate',()=>{if(exiting)return;guardActive=false;blog('back: popstate');armBack(false);handleBack();});
+window.addEventListener('popstate',()=>{if(exiting)return;guardActive=false;armBack(false);handleBack();});
 ['click','pointerup','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(!exiting)armBack(true);},true));
 function toast(msg,ms){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
   t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms);}
 function exitApp(){
-  exiting=true;blog('keluar');save(true);if(cw){cw.destroy();cw=null;}
+  exiting=true;save(true);if(cw){cw.destroy();cw=null;}
   const n=guardN();
   // 1) aplikasi terpasang tanpa entri tambahan: tutup langsung
   try{window.close();}catch(e){}
@@ -138,18 +136,18 @@ function exitApp(){
   // 3) kalau masih terbuka: kembali ke entri awal, lepas semua penangkap, back berikutnya langsung keluar
   setTimeout(()=>{if(document.hidden)return;
     if(guardN())history.go(-guardN());
-    blog('keluar: menunggu back sistem');
+    
     toast('Tekan tombol kembali sekali lagi untuk keluar',3500);
     setTimeout(()=>{exiting=false;armBack(false);},4000);
   },700);
 }
-blog('buka · riwayat '+(USE_HISTORY?'dipakai':'tidak')+' · CloseWatcher '+('CloseWatcher' in window?'ada':'tidak ada')+' · '+(matchMedia('(display-mode: standalone)').matches?'aplikasi':'browser')+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
+
 
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
   if(e.target.closest('[data-back]'))handleBack();
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();blog('back: Escape');handleBack();}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();handleBack();}});
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('.board,button'))e.preventDefault();lastTouch=n;},{passive:false});
@@ -442,7 +440,6 @@ function renderSettings(){
    tg('conflict','Tandai pelanggaran','Binatang yang melanggar aturan berwarna merah')+
    tg('timer','Tampilkan waktu','Waktu tetap dihitung untuk statistik')+
    tg('vibrate','Getar','Getaran halus saat menaruh binatang dan menang')+
-   `<div class="item" style="flex-direction:column;align-items:stretch"><div class="t">Catatan tombol kembali</div><div class="d" style="white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:11px;max-height:140px;overflow:auto">${(()=>{try{return (JSON.parse(localStorage.getItem(BLOG)||'[]')).slice(-12).join('\n')||'Belum ada';}catch(e){return '-';}})().replace(/</g,'&lt;')}</div></div>`+
    `<div class="item"><div><div class="t">Hapus semua progres</div><div class="d">Level, statistik, dan permainan yang tersimpan</div></div><button class="sbtn" id="btnReset">Hapus</button></div>`;
   $('#ver').textContent=`Kandang Dua · versi ${APP_VERSION} (${APP_DATE})`;
 }
@@ -481,3 +478,5 @@ applyTheme(S.theme);
 go('home',{noAnim:true});
 armBack(false);
 setTimeout(()=>{const d=S.lastDiff;genPuzzle(d,S.prog[d].level);},600);
+
+try{localStorage.removeItem('kandangdua.backlog');}catch(e){}
